@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Login - Chatbot Bahasa Inggris</title>
+  <link rel="stylesheet" href="/CSS/style.css" />
+  <style>
+    /* Override khusus untuk halaman login */
+    body {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      margin: 0;
+      background: #f4f6f9;
+      font-family: Arial, sans-serif;
+    }
+    .login-container {
+      width: 100%;
+      max-width: 400px;
+      background: white;
+      padding: 30px;
+      border-radius: 16px;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.12);
+      text-align: left;
+    }
+    .login-container h1 {
+      text-align: center;
+      margin-bottom: 24px;
+      color: #2c3e50;
+    }
+    .login-container input,
+    .login-container button {
+      width: 100%;
+      padding: 12px;
+      margin: 10px 0;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+      font-size: 15px;
+    }
+    .login-container button {
+      background: #1c4be4;
+      color: white;
+      border: none;
+      cursor: pointer;
+      font-weight: bold;
+      margin-top: 16px;
+    }
+    .login-container button:hover {
+      background: #1947c5;
+    }
+    .error {
+      color: red;
+      font-size: 14px;
+      margin-top: -8px;
+    }
+    .switch-link {
+      text-align: center;
+      margin-top: 15px;
+      display: block;
+      color: #2c3e50;
+      text-decoration: none;
+    }
+    .switch-link:hover {
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+  <div class="login-container">
+    <!-- Form Login -->
+    <div id="login-form">
+      <h1>Login</h1>
+      <form onsubmit="login(event)">
+        <label>Nama Akun:</label>
+        <input type="text" id="username" placeholder="Masukkan nama akun" required />
+        <label>Kata Sandi:</label>
+        <input type="password" id="password" placeholder="Masukkan kata sandi" required />
+        <button type="submit">Masuk</button>
+        <p id="login-error" class="error"></p>
+        <a href="#" class="switch-link" onclick="showRegisterForm()">Belum punya akun? Daftar di sini</a>
+      </form>
+    </div>
+
+    <!-- Form Register -->
+    <div id="register-form" style="display:none;">
+      <h1>Daftar Akun Baru</h1>
+      <form onsubmit="register(event)">
+        <label>Nama Pengguna:</label>
+        <input type="text" id="reg-username" placeholder="Pilih nama akun" required />
+        <label>Email:</label>
+        <input type="email" id="reg-email" placeholder="Masukkan email Anda" required />
+        <label>Kata Sandi:</label>
+        <input type="password" id="reg-password" placeholder="Buat kata sandi" required />
+        <label>Konfirmasi Kata Sandi:</label>
+        <input type="password" id="reg-confirm-password" placeholder="Ulangi kata sandi" required />
+        <button type="submit">Daftar</button>
+        <p id="register-error" class="error"></p>
+        <a href="#" class="switch-link" onclick="showLoginForm()">Sudah punya akun? Masuk di sini</a>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    function showRegisterForm() {
+      document.getElementById("login-form").style.display = "none";
+      document.getElementById("register-form").style.display = "block";
+    }
+    function showLoginForm() {
+      document.getElementById("register-form").style.display = "none";
+      document.getElementById("login-form").style.display = "block";
+    }
+    function login(event) {
+      event.preventDefault();
+      const username = document.getElementById("username").value.trim();
+      const password = document.getElementById("password").value.trim();
+      const users = JSON.parse(localStorage.getItem("users")) || [];
+      const foundUser = users.find(user => user.username === username);
+      if (foundUser && foundUser.password === password) {
+        localStorage.setItem("username", username);
+        window.location.href = "home.html";
+      } else {
+        document.getElementById("login-error").innerText = "Nama akun atau kata sandi salah!";
+      }
+    }
+    function register(event) {
+      event.preventDefault();
+      const username = document.getElementById("reg-username").value.trim();
+      const email = document.getElementById("reg-email").value.trim();
+      const password = document.getElementById("reg-password").value.trim();
+      const confirmPassword = document.getElementById("reg-confirm-password").value.trim();
+
+      if (password !== confirmPassword) {
+        document.getElementById("register-error").innerText = "Kata sandi tidak cocok!";
+        return;
+      }
+      if (username.length < 3) {
+        document.getElementById("register-error").innerText = "Nama pengguna minimal 3 karakter!";
+        return;
+      }
+      if (password.length < 6) {
+        document.getElementById("register-error").innerText = "Kata sandi minimal 6 karakter!";
+        return;
+      }
+
+      let users = JSON.parse(localStorage.getItem("users")) || [];
+      if (users.some(user => user.username === username)) {
+        document.getElementById("register-error").innerText = "Username sudah digunakan!";
+        return;
+      }
+
+      const newUser = { username, email, password, createdAt: new Date().toISOString() };
+      users.push(newUser);
+      localStorage.setItem("users", JSON.stringify(users));
+      alert("Pendaftaran berhasil! Silakan login.");
+      showLoginForm();
+    }
+
+    if (localStorage.getItem("username")) {
+      window.location.href = "home.html";
+    }
+  </script>
+</body>
+</html>

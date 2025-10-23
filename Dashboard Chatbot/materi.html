@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Materi Belajar - Chatbot Bahasa Inggris</title>
+  <link rel="stylesheet" href="/CSS/style.css" />
+  <style>
+    .material-card {
+      background: white;
+      padding: 15px;
+      margin: 10px 0;
+      border-radius: 8px;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+      cursor: pointer;
+      transition: background 0.2s;
+      position: relative;
+    }
+    .material-card:hover {
+      background: #f9f9f9;
+    }
+    .quiz-area {
+      margin-top: 20px;
+      padding: 15px;
+      background: #f0f8ff;
+      border-radius: 8px;
+    }
+    .hidden { display: none; }
+    .score-badge {
+      position: absolute;
+      right: 15px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-weight: bold;
+      font-size: 14px;
+    }
+    .status-mastered { color: green; }
+    .status-inprogress { color: #ff9800; }
+    .status-notstarted { color: #999; }
+  </style>
+</head>
+<body>
+  <div class="layout">
+    <!-- Sidebar -->
+    <!-- Sidebar -->
+<div class="sidebar">
+  <h2>Menu</h2>
+  <ul>
+    <li><a href="home.html"> Dashboard</a></li>
+    <li><a href="chatbot.html"> Chatbot</a></li>
+    <li><a href="materi.html" class="active">Materi & Latihan</a></li>
+    <li><a href="riwayat.html"> Riwayat Belajar</a></li>
+    <li><a href="#" onclick="logout()"> Logout</a></li>
+  </ul>
+</div>
+
+    <!-- Konten -->
+    <div class="content">
+      <h1>📚 Materi yang Sudah Dipelajari</h1>
+
+      <!-- Progress Overview -->
+      <div id="progress-overview" style="background:white; padding:15px; border-radius:10px; margin-bottom:20px; box-shadow:0 2px 5px rgba(0,0,0,0.1);">
+        <h2>📊 Progress Belajarmu</h2>
+        <p><strong>Total Topik:</strong> <span id="total-topics">0</span></p>
+        <p><strong>Sudah Dikuasai:</strong> <span id="mastered-count">0</span></p>
+        <p><strong>Progress:</strong> <span id="progress-percent">0%</span></p>
+        <div style="width:100%; background:#e0e0e0; height:20px; border-radius:10px; margin-top:10px;">
+          <div id="progress-bar" style="height:100%; background:#4CAF50; width:0%; border-radius:10px;"></div>
+        </div>
+      </div>
+
+      <!-- Daftar Materi -->
+      <div id="materials-list">
+        <!-- Daftar materi akan muncul di sini -->
+      </div>
+
+      <!-- Detail Materi + Latihan -->
+      <div id="material-detail" class="hidden">
+        <button onclick="backToList()" style="margin-bottom:15px;">&larr; Kembali ke Daftar</button>
+        <h2 id="detail-title"></h2>
+        <div id="detail-content"></div>
+        <div id="quiz-section" class="quiz-area"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ====== LOGOUT ======
+    function logout() {
+      localStorage.removeItem("username");
+      localStorage.removeItem("learnedTopics");
+      localStorage.removeItem("learningHistory");
+      window.location.href = "index.html";
+    }
+
+    // ====== KNOWLEDGE BASE (SAMA DENGAN DI script.js) ======
+    const knowledgeBase = {
+      grammar: {
+        "present simple": { level: "beginner", explanation: "Digunakan untuk kebiasaan, fakta umum, atau rutinitas.", formula: "Subject + Verb (s/es untuk he/she/it)", examples: ["I eat breakfast every morning.", "She works at a hospital."] },
+        "past simple": { level: "beginner", explanation: "Menunjukkan aksi yang selesai di masa lalu.", formula: "Subject + Verb-2", examples: ["I watched a movie last night."] },
+        "present continuous": { level: "beginner", explanation: "Aksi yang sedang berlangsung sekarang.", formula: "Subject + am/is/are + verb-ing", examples: ["I am studying now."] },
+        "past continuous": { level: "intermediate", explanation: "Aksi yang sedang berlangsung di masa lalu.", formula: "Subject + was/were + verb-ing", examples: ["I was cooking when you called."] },
+        "present perfect": { level: "intermediate", explanation: "Aksi yang terjadi di masa lalu tapi masih relevan sekarang.", formula: "Subject + have/has + past participle", examples: ["I have finished my homework."] }
+      },
+      vocabulary: {
+        "awesome": { level: "beginner", meaning: "Luar biasa; mengagumkan", synonyms: ["amazing", "fantastic"], example: "The concert was awesome!" },
+        "exhausted": { level: "intermediate", meaning: "Sangat lelah", synonyms: ["tired", "drained"], example: "I was exhausted after the exam." },
+        "brilliant": { level: "intermediate", meaning: "Cerdas atau luar biasa", synonyms: ["smart", "genius"], example: "She gave a brilliant answer." },
+        "awkward": { level: "intermediate", meaning: "Canggung atau tidak nyaman", synonyms: ["uncomfortable", "embarrassing"], example: "That was an awkward silence." },
+        "fluent": { level: "advanced", meaning: "Lancar berbicara bahasa", synonyms: ["smooth", "articulate"], example: "He is fluent in three languages." }
+      },
+      idioms: {
+        "break the ice": { level: "intermediate", meaning: "Memulai percakapan agar suasana tidak canggung", example: "He told a joke to break the ice." },
+        "hit the books": { level: "intermediate", meaning: "Belajar dengan serius", example: "I need to hit the books for my test." },
+        "piece of cake": { level: "beginner", meaning: "Sesuatu yang sangat mudah", example: "The exam was a piece of cake!" },
+        "spill the beans": { level: "advanced", meaning: "Membocorkan rahasia", example: "Don't spill the beans about the surprise party!" }
+      }
+    };
+
+    let currentType = "";
+    let currentKey = "";
+
+    // ====== SIMPAN NILAI KUIS ======
+    function saveQuizResult(topicId, score) {
+      let learnedTopics = JSON.parse(localStorage.getItem("learnedTopics")) || [];
+      const topic = learnedTopics.find(t => t.id === topicId);
+      if (topic) {
+        topic.lastQuizScore = score;
+        if (score >= 80) {
+          topic.status = "mastered";
+        }
+        localStorage.setItem("learnedTopics", JSON.stringify(learnedTopics));
+        updateProgress(); // Perbarui progress setelah simpan
+      }
+    }
+
+    // ====== CEK JAWABAN ======
+    function checkGrammarQuiz(correct) {
+      const userAns = document.getElementById("grammar-ans").value.trim().toLowerCase();
+      const resultEl = document.getElementById("quiz-result");
+      const topicId = `${currentType}::${currentKey}`;
+
+      if (userAns === correct.toLowerCase()) {
+        resultEl.innerHTML = "✅ Benar! Hebat!";
+        resultEl.style.color = "green";
+        saveQuizResult(topicId, 100);
+      } else {
+        resultEl.innerHTML = `❌ Belum tepat. Jawaban: <strong>${correct}</strong>`;
+        resultEl.style.color = "red";
+        saveQuizResult(topicId, 0);
+      }
+    }
+
+    function checkVocabQuiz(correct) {
+      const userAns = document.getElementById("vocab-ans").value.trim().toLowerCase();
+      const resultEl = document.getElementById("quiz-result");
+      const topicId = `${currentType}::${currentKey}`;
+
+      if (userAns.includes(correct.toLowerCase()) || correct.toLowerCase().includes(userAns)) {
+        resultEl.innerHTML = "✅ Benar! Bagus sekali!";
+        resultEl.style.color = "green";
+        saveQuizResult(topicId, 100);
+      } else {
+        resultEl.innerHTML = `❌ Jawaban yang benar: <strong>${correct}</strong>`;
+        resultEl.style.color = "red";
+        saveQuizResult(topicId, 0);
+      }
+    }
+
+    // ====== BUAT LATIHAN OTOMATIS ======
+    function generateQuiz(type, key, data) {
+      const quizEl = document.getElementById("quiz-section");
+      let quizHTML = "<h3>📝 Latihan Pemahaman</h3>";
+
+      if (type === "grammar") {
+        const example = data.examples[0] || "I ___ (eat) rice.";
+        const verbMatch = example.match(/\((\w+)\)/);
+        const correct = verbMatch ? verbMatch[1] : "eat";
+        quizHTML += `
+          <p>Lengkapi kalimat ini:<br><em>"${example.replace(/\(\w+\)/, "______")}"</em></p>
+          <input type="text" id="grammar-ans" placeholder="Jawaban...">
+          <button onclick="checkGrammarQuiz('${correct}')">Cek Jawaban</button>
+          <p id="quiz-result"></p>
+        `;
+      } else if (type === "vocabulary" || type === "idiom") {
+        quizHTML += `
+          <p>Apa arti dari "<strong>${key}</strong>" dalam bahasa Indonesia?</p>
+          <input type="text" id="vocab-ans" placeholder="Jawaban...">
+          <button onclick="checkVocabQuiz('${data.meaning}')">Cek Jawaban</button>
+          <p id="quiz-result"></p>
+        `;
+      }
+
+      quizEl.innerHTML = quizHTML;
+    }
+
+    // ====== TAMPILKAN DETAIL MATERI ======
+    function showMaterial(type, key) {
+      const data = knowledgeBase[type]?.[key];
+      if (!data) return;
+
+      currentType = type;
+      currentKey = key;
+
+      document.getElementById("materials-list").classList.add("hidden");
+      document.getElementById("material-detail").classList.remove("hidden");
+
+      let content = "";
+      if (type === "grammar") {
+        content = `
+          <p><strong>Penjelasan:</strong> ${data.explanation}</p>
+          <p><strong>Rumus:</strong> ${data.formula}</p>
+          <p><strong>Contoh:</strong></p>
+          <ul>${data.examples.map(e => `<li>"${e}"</li>`).join("")}</ul>
+        `;
+      } else if (type === "vocabulary") {
+        content = `
+          <p><strong>Arti:</strong> ${data.meaning}</p>
+          ${data.synonyms ? `<p><strong>Sinonim:</strong> ${data.synonyms.join(", ")}</p>` : ""}
+          <p><strong>Contoh:</strong> "${data.example}"</p>
+        `;
+      } else if (type === "idiom") {
+        content = `
+          <p><strong>Makna:</strong> ${data.meaning}</p>
+          <p><strong>Contoh:</strong> "${data.example}"</p>
+        `;
+      }
+
+      document.getElementById("detail-title").innerText = 
+        (type === "grammar" ? "📘 " : type === "vocabulary" ? "🔤 " : "💬 ") + key;
+      document.getElementById("detail-content").innerHTML = content;
+
+      generateQuiz(type, key, data);
+    }
+
+    // ====== KEMBALI KE DAFTAR ======
+    function backToList() {
+      document.getElementById("material-detail").classList.add("hidden");
+      document.getElementById("materials-list").classList.remove("hidden");
+    }
+
+    // ====== HITUNG & TAMPILKAN PROGRESS ======
+    function updateProgress() {
+      const topics = JSON.parse(localStorage.getItem("learnedTopics")) || [];
+      const total = topics.length;
+      const mastered = topics.filter(t => t.status === "mastered").length;
+      const percent = total > 0 ? Math.round((mastered / total) * 100) : 0;
+
+      document.getElementById("total-topics").innerText = total;
+      document.getElementById("mastered-count").innerText = mastered;
+      document.getElementById("progress-percent").innerText = `${percent}%`;
+      document.getElementById("progress-bar").style.width = `${percent}%`;
+    }
+
+    // ====== TAMPILKAN DAFTAR MATERI ======
+    function loadMaterials() {
+      const listContainer = document.getElementById("materials-list");
+      const topics = JSON.parse(localStorage.getItem("learnedTopics")) || [];
+
+      if (topics.length === 0) {
+        listContainer.innerHTML = "<p>📭 Belum ada materi yang dipelajari. Kembali ke <a href='home.html'>chatbot</a> dan tanyakan sesuatu!</p>";
+        updateProgress();
+        return;
+      }
+
+      // Hapus duplikat
+      const uniqueTopics = topics.filter((topic, index, self) =>
+        index === self.findIndex(t => t.id === topic.id)
+      );
+
+      listContainer.innerHTML = uniqueTopics.map(topic => {
+        let label = topic.key;
+        let statusClass = "status-notstarted";
+        let statusText = "⏳";
+
+        if (topic.status === "mastered") {
+          statusClass = "status-mastered";
+          statusText = "✅";
+        } else if (topic.status === "in_progress" || topic.status === "not_started") {
+          statusClass = "status-inprogress";
+          statusText = "📚";
+        }
+
+        if (topic.type === "grammar") label = `📘 Grammar: ${topic.key}`;
+        else if (topic.type === "vocabulary") label = `🔤 Vocab: ${topic.key}`;
+        else if (topic.type === "idiom") label = `💬 Idiom: ${topic.key}`;
+
+        const scoreBadge = topic.lastQuizScore !== null 
+          ? `<span class="score-badge ${statusClass}">${topic.lastQuizScore}</span>`
+          : "";
+
+        return `<div class="material-card" onclick="showMaterial('${topic.type}', '${topic.key}')">
+          ${statusText} ${label}
+          ${scoreBadge}
+        </div>`;
+      }).join("");
+
+      updateProgress();
+    }
+
+    // ====== JALANKAN SAAT HALAMAN DIBUKA ======
+    if (!localStorage.getItem("username")) {
+      window.location.href = "index.html";
+    }
+    loadMaterials();
+  </script>
+</body>
+</html>

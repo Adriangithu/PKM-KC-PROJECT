@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard - Chatbot Bahasa Inggris</title>
+  <link rel="stylesheet" href="/CSS/style.css">
+</head>
+<body>
+  <!-- Tombol Hamburger -->
+  <div class="hamburger" onclick="toggleSidebar()">☰</div>
+
+  <div class="layout">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <h2>Menu</h2>
+      <ul>
+        <li><a href="home.html" class="active">Dashboard</a></li>
+        <li><a href="chatbot.html">Chatbot</a></li>
+        <li><a href="materi.html"> Materi & Latihan</a></li>
+        <li><a href="riwayat.html"> Riwayat Belajar</a></li>
+        <li><a href="#" onclick="logout()">Logout</a></li>
+      </ul>
+    </aside>
+
+    <!-- Main content -->
+    <main class="content">
+      <!-- Dashboard Header -->
+      <div class="dashboard-header">
+        <h1>Selamat Datang di Chatbot Bahasa Inggris</h1>
+        <p class="subtitle">Gunakan menu di samping untuk mulai belajar</p>
+      </div>
+
+      <!-- Welcome Banner -->
+      <div class="welcome-banner">
+        <h2>Selamat Datang, Pelajar Bahasa Inggris!</h2>
+        <p>Tingkatkan kemampuan bahasa Inggris Anda dengan mudah dan interaktif menggunakan AI Chatbot</p>
+      </div>
+
+      <!-- Stats Grid -->
+      <div class="stats-grid">
+        <div class="stat-card total">
+          <div class="stat-label">Total Materi Dipelajari</div>
+          <div class="stat-value" id="total-materials">0</div>
+          <div class="stat-desc">Topik</div>
+        </div>
+        <div class="stat-card income">
+          <div class="stat-label">Kosakata Baru</div>
+          <div class="stat-value" id="new-vocabulary">0</div>
+          <div class="stat-desc">Kata</div>
+        </div>
+        <div class="stat-card expense">
+          <div class="stat-label">Latihan Diselesaikan</div>
+          <div class="stat-value" id="completed-exercises">0</div>
+          <div class="stat-desc">Soal</div>
+        </div>
+        <div class="stat-card profit">
+          <div class="stat-label">Skor Rata-rata</div>
+          <div class="stat-value" id="average-score">0%</div>
+          <div class="stat-desc">Nilai</div>
+        </div>
+      </div>
+
+      <!-- Action Grid -->
+      <div class="action-grid">
+        <div class="action-card">
+          <h3>Mulai Percakapan</h3>
+          <p>Praktikkan bahasa Inggris dengan chatbot AI yang interaktif dan responsif</p>
+          <a href="chatbot.html" class="btn">Mulai Chat</a>
+        </div>
+        <div class="action-card">
+          <h3>Lihat Materi</h3>
+          <p>Pelajari grammar, vocabulary, dan idiom yang sudah Anda kuasai</p>
+          <a href="materi.html" class="btn">Lihat Materi</a>
+        </div>
+        <div class="action-card">
+          <h3>Riwayat Belajar</h3>
+          <p>Lihat progres dan perkembangan belajar bahasa Inggris Anda</p>
+          <a href="riwayat.html" class="btn">Lihat Riwayat</a>
+        </div>
+      </div>
+
+      <!-- Features Section -->
+      <div class="features-section">
+        <h2>Fitur Pembelajaran</h2>
+        <div class="features-grid">
+          <div class="feature-item">
+            <span class="feature-icon">💬</span>
+            <span class="feature-text">Chatbot Interaktif</span>
+          </div>
+          <div class="feature-item">
+            <span class="feature-icon">📚</span>
+            <span class="feature-text">Materi Terstruktur</span>
+          </div>
+          <div class="feature-item">
+            <span class="feature-icon">🎯</span>
+            <span class="feature-text">Latihan & Kuis</span>
+          </div>
+          <div class="feature-item">
+            <span class="feature-icon">📊</span>
+            <span class="feature-text">Progress Tracking</span>
+          </div>
+          <div class="feature-item">
+            <span class="feature-icon">🔊</span>
+            <span class="feature-text">Pronunciation Guide</span>
+          </div>
+          <div class="feature-item">
+            <span class="feature-icon">⏱️</span>
+            <span class="feature-text">Learning Analytics</span>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    // Fungsi toggle sidebar
+    function toggleSidebar() {
+      document.querySelector(".sidebar").classList.toggle("open");
+    }
+
+    // ✅ Cek apakah user sudah login
+    const username = localStorage.getItem("username");
+    if (!username) {
+      // Jika belum login, langsung arahkan ke halaman login
+      window.location.href = "index.html";
+    } else {
+      // Jika sudah login, tampilkan nama user
+      document.getElementById("user-name").innerText = username;
+    }
+
+    // ✅ Fungsi logout
+    function logout() {
+      localStorage.removeItem("username"); // hapus data login
+      window.location.href = "index.html"; // arahkan ke halaman login
+    }
+
+    // Update dashboard stats
+    function updateDashboardStats() {
+      const learnedTopics = JSON.parse(localStorage.getItem("learnedTopics")) || [];
+      const userQuestions = JSON.parse(localStorage.getItem("userQuestions")) || [];
+      const learningHistory = JSON.parse(localStorage.getItem("learningHistory")) || [];
+      
+      document.getElementById("total-materials").textContent = learnedTopics.length;
+      document.getElementById("new-vocabulary").textContent = learningHistory.length;
+      document.getElementById("completed-exercises").textContent = userQuestions.length;
+      
+      // Calculate average score
+      const scores = learnedTopics.filter(t => t.lastQuizScore !== null).map(t => t.lastQuizScore);
+      const averageScore = scores.length > 0 ? Math.round(scores.reduce((a, b) => a + b, 0) / scores.length) : 0;
+      document.getElementById("average-score").textContent = averageScore + '%';
+    }
+
+    // Menandai menu aktif
+    document.addEventListener('DOMContentLoaded', function() {
+      const currentPath = window.location.pathname.split('/').pop();
+      const menuItems = document.querySelectorAll('.sidebar ul li a');
+      menuItems.forEach(item => {
+        const href = item.getAttribute('href');
+        if (href === currentPath) {
+          item.classList.add('active');
+        } else {
+          item.classList.remove('active');
+        }
+      });
+      
+      updateDashboardStats();
+    });
+  </script>
+</body>
+</html>

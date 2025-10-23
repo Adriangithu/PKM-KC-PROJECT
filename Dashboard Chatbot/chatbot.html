@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chatbot - Belajar Bahasa Inggris</title>
+  <link rel="stylesheet" href="/CSS/style.css" />
+</head>
+<body>
+  <!-- Tombol Hamburger -->
+  <div class="hamburger" onclick="toggleSidebar()">☰</div>
+
+  <div class="layout">
+    <aside class="sidebar">
+      <h2>Menu</h2>
+      <ul>
+        <li><a href="home.html">Dashboard</a></li>
+        <li><a href="chatbot.html" class="active">Chatbot</a></li>
+        <li><a href="materi.html"> Materi & Latihan</a></li> 
+        <li><a href="riwayat.html"> Riwayat Belajar</a></li>
+        <li><a href="#" onclick="logout()">Logout</a></li>
+      </ul>
+    </aside>
+
+    <main class="content">
+      <header>
+        <h1>English Learning Chatbot</h1>
+        <p>Hai <span id="user-name"></span>, ayo berlatih bahasa Inggris dengan chatbot!</p>
+      </header>
+
+      <div class="chat-container" id="chat-container">
+        <div class="chat-box" id="chat-box"></div>
+
+        <div class="input-area">
+          <input 
+            type="text" 
+            id="user-input" 
+            placeholder="Tulis pesan..." 
+            onkeypress="if(event.key === 'Enter'){ sendMessage(); }"
+          />
+          <button onclick="sendMessage()">Kirim</button>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- ====================== SCRIPT ====================== -->
+  <script>
+    // Fungsi toggle sidebar
+    function toggleSidebar() {
+      document.querySelector(".sidebar").classList.toggle("open");
+    }
+
+    // Cegah akses jika belum login
+    if (!localStorage.getItem("username")) {
+      window.location.href = "index.html";
+    } else {
+      document.getElementById("user-name").innerText = localStorage.getItem("username");
+    }
+
+    function logout() {
+      localStorage.removeItem("username");
+      window.location.href = "index.html";
+    }
+
+    // Menandai menu aktif
+    document.addEventListener('DOMContentLoaded', function() {
+      const currentPath = window.location.pathname.split('/').pop();
+      const menuItems = document.querySelectorAll('.sidebar ul li a');
+      menuItems.forEach(item => {
+        const href = item.getAttribute('href');
+        if (href === currentPath) {
+          item.classList.add('active');
+        } else {
+          item.classList.remove('active');
+        }
+      });
+    });
+  </script>
+
+  <!-- Pastikan script.js berada di folder yang sama -->
+  <script src="/JS/script.js"></script>
+</body>
+</html>

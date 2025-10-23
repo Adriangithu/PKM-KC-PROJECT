@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Riwayat Belajar - Chatbot Bahasa Inggris</title>
+  <link rel="stylesheet" href="/CSS/style.css" />
+</head>
+<body>
+  <!-- Tombol Hamburger -->
+  <div class="hamburger" onclick="toggleSidebar()">☰</div>
+
+  <div class="layout">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <h2>Menu</h2>
+      <ul>
+        <li><a href="home.html">Dashboard</a></li>
+        <li><a href="chatbot.html">Chatbot</a></li>
+        <li><a href="materi.html"> Materi & Latihan</a></li>
+        <li><a href="riwayat.html" class="active"> Riwayat Belajar</a></li>
+        <li><a href="#" onclick="logout()">Logout</a></li>
+      </ul>
+    </aside>
+
+    <!-- Konten Utama -->
+    <main class="content">
+      <header>
+        <h1> Riwayat Belajar Bahasa Inggris</h1>
+        <p>Hai <span id="user-name"></span>! Berikut adalah kata-kata yang sudah kamu pelajari:</p>
+      </header>
+
+      <section class="box">
+        <div id="history-list"></div>
+        <button id="clear-history" style="margin-top: 10px;">Hapus Riwayat</button>
+      </section>
+    </main>
+  </div>
+
+  <script>
+  // Fungsi toggle sidebar
+  function toggleSidebar() {
+    document.querySelector(".sidebar").classList.toggle("open");
+  }
+
+  // Cegah akses jika belum login
+  if (!localStorage.getItem("username")) {
+    window.location.href = "index.html";
+  }
+
+  function logout() {
+    localStorage.removeItem("username");
+    window.location.href = "index.html";
+  }
+
+  // Jalankan setelah DOM siap
+  document.addEventListener("DOMContentLoaded", function () {
+    const username = localStorage.getItem("username");
+    if (username) {
+      document.getElementById("user-name").innerText = username;
+    }
+
+    // Tampilkan riwayat pertanyaan
+    const historyContainer = document.getElementById("history-list");
+    const userQuestions = JSON.parse(localStorage.getItem("userQuestions")) || [];
+
+    if (userQuestions.length === 0) {
+      historyContainer.innerHTML = "<p>📭 Kamu belum mengajukan pertanyaan apa pun.</p>";
+    } else {
+      let html = "<h3>💬 Riwayat Pertanyaanmu:</h3><ul>";
+      [...userQuestions].reverse().forEach((q) => {
+        const date = new Date(q.timestamp).toLocaleString("id-ID");
+        html += `<li><strong>${date}</strong><br>${q.text}</li>`;
+      });
+      html += "</ul>";
+      historyContainer.innerHTML = html;
+    }
+
+    // Tombol hapus riwayat
+    const clearBtn = document.getElementById("clear-history");
+    if (clearBtn) {
+      clearBtn.addEventListener("click", () => {
+        if (confirm("Yakin ingin menghapus semua riwayat pertanyaan?")) {
+          localStorage.removeItem("userQuestions");
+          location.reload();
+        }
+      });
+    }
+
+    // Menandai menu aktif
+    const currentPath = window.location.pathname.split('/').pop();
+    const menuItems = document.querySelectorAll('.sidebar ul li a');
+    menuItems.forEach(item => {
+      const href = item.getAttribute('href');
+      if (href === currentPath) {
+        item.classList.add('active');
+      } else {
+        item.classList.remove('active');
+      }
+    });
+  });
+
+    // Ambil dan tampilkan riwayat
+    const dictionary = {
+      makan: "eat",
+      minum: "drink",
+      tidur: "sleep",
+      belajar: "study",
+      membaca: "read",
+      menulis: "write",
+      kucing: "cat",
+      anjing: "dog",
+      buku: "book",
+      teman: "friend",
+      sekolah: "school",
+      cinta: "love",
+      pagi: "morning",
+      malam: "night",
+      makanan: "food",
+      minuman: "drink",
+      berjalan: "walk",
+      berlari: "run",
+      nasi: "rice",
+      suka: "like",
+      saya: "I",
+      aku: "I",
+      kamu: "you",
+    };
+
+    const historyContainer = document.getElementById("history-list");
+    const history = JSON.parse(localStorage.getItem("learningHistory")) || [];
+
+    if (history.length === 0) {
+      historyContainer.innerHTML = "<p>Kamu belum mempelajari kata apa pun 📭</p>";
+    } else {
+      let html = "<ul>";
+      history.forEach((word, index) => {
+        const english = dictionary[word] || "(tidak ada terjemahan)";
+        html += `<li>${index + 1}. <b>${word}</b> → ${english}</li>`;
+      });
+      html += "</ul>";
+      historyContainer.innerHTML = html;
+    }
+
+    // Tombol hapus riwayat
+    document.getElementById("clear-history").addEventListener("click", () => {
+      if (confirm("Yakin ingin menghapus semua riwayat belajar?")) {
+        localStorage.removeItem("learningHistory");
+        location.reload();
+      }
+    });
+
+    // Menandai menu aktif
+    document.addEventListener('DOMContentLoaded', function() {
+      const currentPath = window.location.pathname.split('/').pop();
+      const menuItems = document.querySelectorAll('.sidebar ul li a');
+      menuItems.forEach(item => {
+        const href = item.getAttribute('href');
+        if (href === currentPath) {
+          item.classList.add('active');
+        } else {
+          item.classList.remove('active');
+        }
+      });
+    });
+  </script>
+</body>
+</html>
